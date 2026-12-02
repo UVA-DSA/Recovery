@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity-Aware Recovery from Network Communication Loss in Teleoperated Robotic Surgery</title>
+<meta name="description" content="A dual-mode, activity-aware shared-control framework that keeps a teleoperated surgical robot safe through packet loss and total communication loss.">
+<meta property="og:title" content="Activity-Aware Recovery from Network Communication Loss in Teleoperated Robotic Surgery">
+<meta property="og:description" content="Transformer-based short-term recovery and DMP-based long-term recovery, switched adaptively, keep the robot on the surgeon's intended trajectory when the network fails.">
+<meta property="og:image" content="assets/img/poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f172a; --body:#334155; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc; --card:#ffffff;
+  --st:#f59e0b; --st-ink:#b45309; --lt:#10b981; --lt-ink:#047857; --loss:#ef4444; --accent:#4f46e5;
+  --base1:#cbd5e1; --base2:#94a3b8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--body);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.narrow{max-width:820px;margin:0 auto}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1.15;letter-spacing:-0.02em;color:var(--ink);margin:0 0 18px;font-weight:800}
+h2{font-size:1.55rem;letter-spacing:-0.015em;color:var(--ink);margin:0 0 6px;font-weight:700}
+h3{font-size:1.05rem;color:var(--ink);margin:0 0 6px;font-weight:650}
+p{margin:0 0 14px}
+section{padding:52px 0;border-top:1px solid var(--line)}
+.lede{color:var(--muted);margin-bottom:26px;max-width:760px}
+/* hero */
+header.hero{padding:64px 0 30px;text-align:center}
+.authors{font-size:1.08rem;color:var(--ink);font-weight:500;margin-bottom:4px}
+.affil{color:var(--muted);margin-bottom:22px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:.95rem}
+.btn:hover{background:#1e293b;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.btn svg{width:17px;height:17px}
+/* media */
+.frame{border-radius:14px;overflow:hidden;background:#0b0e14;box-shadow:0 10px 30px rgba(15,23,42,.14);line-height:0}
+.frame video{width:100%;height:auto;display:block}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block}
+figcaption,.cap{font-size:.9rem;color:var(--muted);margin-top:10px;line-height:1.5}
+.light{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-align:left;background:var(--soft)}
+.stat b{display:block;font-size:1.9rem;line-height:1.1;color:var(--ink);letter-spacing:-0.02em;font-weight:800}
+.stat b small{font-size:1rem;font-weight:700;color:var(--muted)}
+.stat span{display:block;font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.4}
+/* method cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
+.card p{font-size:.93rem;margin:0}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.pill.mon{background:#e0e7ff;color:#3730a3}.pill.st{background:#fef3c7;color:var(--st-ink)}.pill.lt{background:#d1fae5;color:var(--lt-ink)}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center;margin-top:30px}
+/* results */
+.res{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin-top:8px}
+.res + .res{margin-top:44px}
+.res > *{min-width:0}
+.res > div > p{font-size:.95rem}
+.chart{border:1px solid var(--line);border-radius:14px;padding:16px 14px 8px;background:#fff}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem;color:var(--body);margin:0 0 6px 6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;color:var(--ink);background:var(--soft);border-bottom:1px solid var(--line);font-size:.8rem}
+tbody tr + tr td{border-top:1px solid var(--line)}
+td b{color:var(--ink)}
+tr.ours td{background:#f5f3ff}
+tr.ours td:first-child{font-weight:650;color:var(--ink)}
+tr.group td{background:var(--soft);font-weight:650;color:var(--ink);font-size:.8rem;letter-spacing:.02em}
+.src{font-size:.8rem;color:var(--muted);margin-top:8px}
+/* examples */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 16px}
+.frame.sut{background:#0b0e14}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;font-weight:600;color:var(--body);cursor:pointer}
+.tab small{font-weight:500;color:var(--muted);margin-left:4px}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab[aria-selected="true"] small{color:#cbd5e1}
+.ex{display:none}.ex.on{display:block}
+.ex .light{margin-top:16px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:.86rem;margin-top:14px;color:var(--body)}
+.key i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:7px;vertical-align:3px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:18px;overflow-x:auto;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.84rem;line-height:1.55;margin:14px 0 0}
+footer{padding:34px 0 60px;color:var(--muted);font-size:.86rem;border-top:1px solid var(--line);text-align:center}
+@media (max-width:860px){
+  .stats{grid-template-columns:repeat(2,1fr)} .cards{grid-template-columns:1fr} .two,.res{grid-template-columns:1fr}
+  section{padding:40px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Activity-Aware Recovery from Network Communication Loss in Teleoperated Robotic Surgery</h1>
+    <div class="authors">Seyed Hamid Reza Roodabeh &nbsp;·&nbsp; Homa Alemzadeh</div>
+    <div class="affil">University of Virginia</div>
+    <div class="btns">
+      <a class="btn" href="https://www.techrxiv.org/doi/full/10.36227/techrxiv.176287995.54551665/v1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Paper</a>
+      <a class="btn" href="https://github.com/UVA-DSA/Activity-Aware-Recovery">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn ghost" href="#examples">Recovery videos</a>
+      <a class="btn ghost" href="#results">Results</a>
+      <a class="btn ghost" href="#cite">BibTeX</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="frame">
+    <video autoplay muted loop playsinline controls preload="metadata" poster="assets/video/S08_T03_o1534.jpg">
+      <source src="assets/video/S08_T03_o1534.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="cap narrow" style="text-align:center;margin-top:14px">Communication is lost mid-task. A Transformer predicts the surgeon's commands for the first 2&nbsp;s
+    (<span style="color:var(--st-ink);font-weight:600">amber</span>); if the outage persists, a library of Dynamic Movement Primitives completes the subtask and brings the robot to a safe state
+    (<span style="color:var(--lt-ink);font-weight:600">green</span>).</p>
+
+  <div class="stats">
+    <div class="stat"><b>2.08 <small>mm</small></b><span>trajectory error at 50% packet loss with our Transformer, vs. 11.37&nbsp;mm without recovery and 6.79&nbsp;mm with a Kalman filter</span></div>
+    <div class="stat"><b>up to 60<small>%</small></b><span>lower end-to-end trajectory error than using either recovery mode alone</span></div>
+    <div class="stat"><b>0.83 <small>F1</small></b><span>loss detection with adaptive mode switching, and the lowest recovery error (3.62&nbsp;mm) of all switching thresholds</span></div>
+    <div class="stat"><b>2 <small>robots</small> · 2 <small>tasks</small></b><span>da Vinci (DESK) and Raven on Peg Transfer; long-term and end-to-end recovery generalize to JIGSAWS Suturing</span></div>
+  </div>
+</div>
+
+<section id="abstract"><div class="wrap narrow">
+  <h2>Abstract</h2>
+  <p style="margin-top:12px">While network delay in teleoperated surgery has been studied, the critical safety risks of severe packet loss and total communication loss, which can cause unintended, potentially harmful robot movements, remain largely unaddressed. To bridge this gap, we introduce an activity-aware, dual-mode shared control framework that ensures operational continuity and safety. Our primary contribution is an intelligent recovery system that switches between two modes: (i) for short-term packet loss, a Transformer model that fuses robot kinematics and surgical-scene video accurately predicts surgeon commands, (ii) for prolonged communication failure, the system transitions to an autonomous mode and uses a library of specialized Dynamic Movement Primitives (DMP) to safely complete the current surgical subtask. Validated on a Peg Transfer (PT) task, our framework achieves lower mean trajectory errors than the evaluated baselines. At 50% packet loss, the Transformer reduces the six-MP mean time-locked RMSE from 11.37&nbsp;mm without recovery and 6.79&nbsp;mm with a Kalman Filter to 2.08&nbsp;mm. The integrated end-to-end framework reduces mean trajectory error by up to 60% compared to using either recovery method in isolation, supporting the benefit of the dual-mode design in the evaluated conditions.</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <h2>A safety engine on the patient-side robot</h2>
+  <p class="lede">The framework intercepts surgeon commands, monitors network health, and, when packets stop arriving, generates the commands the surgeon most likely intended, using knowledge of the surgical activity in progress.</p>
+  <figure class="light">
+    <img src="assets/img/architecture.png" alt="Overall architecture of the dual-mode activity-aware recovery framework" loading="lazy">
+  </figure>
+  <p class="cap">Overall architecture. A dual-mode recovery controller intercepts surgeon commands on the remote robot side and generates predicted recovery commands in the event of packet or communication loss; an adaptive mode-switching module mediates between teleoperation and the two recovery modes.</p>
+
+  <div class="cards">
+    <div class="card"><span class="pill mon">Detect</span><h3>Adaptive mode switching</h3>
+      <p>A network monitor tracks packet inter-arrival times. The switching threshold tightens after large commands, so recovery starts sooner exactly when a missed command would cause the largest deviation.</p></div>
+    <div class="card"><span class="pill st">Short-term · packet loss</span><h3>Multimodal Transformer</h3>
+      <p>Fuses kinematics, surgical-scene video and the recognized motion primitive to predict the surgeon's commands during loss bursts, for up to T<sub>max</sub> = 2&nbsp;s.</p></div>
+    <div class="card"><span class="pill lt">Long-term · communication loss</span><h3>Library of DMPs</h3>
+      <p>One movement-primitive model per surgical motion primitive. Following the task grammar, the library completes the current subtask and stops in a verifiable safe state (E-Stop).</p></div>
+  </div>
+
+  <figure class="light" style="margin-top:30px"><img src="assets/img/strip_S08_T03_o1534.png" alt="Storyboard of one end-to-end recovery on Peg Transfer" loading="lazy"></figure>
+  <p class="cap">One recovery on Peg Transfer: teleoperation, loss of communication, the Transformer phase, the DMP phase, and the safe state. The ring marks the tool position commanded by the framework; the dashed line is the surgeon's recorded motion.</p>
+  <div class="two">
+    <figure class="light"><img src="assets/img/mode_switching.png" alt="Mode switching state machine" loading="lazy"></figure>
+    <div><h3>Four modes, bounded by construction</h3>
+      <p style="font-size:.95rem">Teleoperation → Short-Term Recovery on a burst loss or out-of-order packet → Long-Term Recovery once silence exceeds T<sub>max</sub> → E-Stop when the subtask is complete and the safe state is verified. Only a surgeon-initiated reset returns the system to teleoperation.</p></div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>Results</h2>
+  <p class="lede">All numbers are from the paper and its supplement: leave-one-super-trial-out cross-validation on recorded teleoperation trials with emulated bursty packet loss and communication loss.</p>
+
+  <!-- short-term -->
+  <div class="res">
+    <div>
+      <h3>Short-term recovery from packet loss</h3>
+      <p>The context-aware Transformer keeps the instrument on the intended path at every loss rate. At 50% loss it cuts the mean deviation from 11.37&nbsp;mm to 2.08&nbsp;mm, where a Kalman filter still leaves 6.79&nbsp;mm.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Packet loss</th><th>5%</th><th>10%</th><th>25%</th><th>50%</th></tr></thead>
+        <tbody>
+          <tr><td>No recovery</td><td>1.133</td><td>2.830</td><td>4.522</td><td>11.370</td></tr>
+          <tr><td>Kalman filter (UKF)</td><td>0.709</td><td>2.109</td><td>3.229</td><td>6.793</td></tr>
+          <tr class="ours"><td>Transformer (ours)</td><td><b>0.134</b></td><td><b>0.659</b></td><td><b>0.970</b></td><td><b>2.079</b></td></tr>
+        </tbody></table></div>
+      <p class="src">Time-locked position RMSE (mm), mean over the six Peg Transfer MPs, DESK. Supplement Table S-VII.</p>
+    </div>
+    <div class="chart">
+      <div class="legend"><span><i style="background:var(--base1)"></i>No recovery</span><span><i style="background:var(--base2)"></i>Kalman filter</span><span><i style="background:var(--st)"></i>Transformer (ours)</span></div>
+      <div id="chart-st"></div>
+    </div>
+  </div>
+
+  <!-- end to end -->
+  <div class="res">
+    <div class="chart">
+      <div class="legend"><span><i style="background:var(--st)"></i>Transformer only</span><span><i style="background:var(--lt)"></i>DMP only</span><span><i style="background:var(--accent)"></i>End-to-end (ours)</span></div>
+      <div id="chart-e2e"></div>
+    </div>
+    <div>
+      <h3>End-to-end recovery from total communication loss</h3>
+      <p>Using the Transformer first and handing over to DMPs after 2&nbsp;s of silence gives lower position error than either mode alone in most cases on both robots. On DESK the dual-mode framework is the best for every interruption point, down to about 1&nbsp;mm.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Loss starts in</th><th>Touch<br>(G,Peg)</th><th>Grasp<br>(G,Peg)</th><th>Untouch<br>(Peg,Pole)</th><th>Release<br>(G,Peg)</th><th>Touch<br>(Peg,Pole)</th><th>Untouch<br>(G,Peg)</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="7">DESK · da Vinci</td></tr>
+          <tr><td>Transformer only</td><td>9.67</td><td>6.77</td><td>5.625</td><td>3.635</td><td>3.16</td><td>2.53</td></tr>
+          <tr><td>DMP only</td><td>5.075</td><td>3.75</td><td>3.23</td><td>2.255</td><td>2.05</td><td>1.64</td></tr>
+          <tr class="ours"><td>End-to-end (ours)</td><td><b>3.85</b></td><td><b>3.135</b></td><td><b>2.865</b></td><td><b>1.71</b></td><td><b>1.325</b></td><td><b>1.038</b></td></tr>
+          <tr class="group"><td colspan="7">Raven</td></tr>
+          <tr><td>Transformer only</td><td>9.94</td><td>6.47</td><td>5.891</td><td>3.92</td><td>3.11</td><td>2.39</td></tr>
+          <tr><td>DMP only</td><td>4.594</td><td>3.86</td><td><b>3.05</b></td><td>2.395</td><td>2.18</td><td>1.59</td></tr>
+          <tr class="ours"><td>End-to-end (ours)</td><td><b>4.20</b></td><td><b>2.880</b></td><td>3.064</td><td><b>1.82</b></td><td><b>1.335</b></td><td><b>1.013</b></td></tr>
+        </tbody></table></div>
+      <p class="src">Position RMSE (mm) over the entire remaining recovery trajectory through subtask completion, grouped by the MP at which the loss starts. Paper Table III.</p>
+    </div>
+  </div>
+
+  <!-- switching + long term -->
+  <div class="res">
+    <div>
+      <h3>Adaptive mode switching</h3>
+      <p>Under 25% packet loss and 50&nbsp;ms mean delay, the adaptive threshold gives the best detection F1 and the lowest downstream recovery error.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Threshold</th><th>FPR</th><th>FNR</th><th>F1</th><th>Latency (ms)</th><th>Recovery RMSE (mm)</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td><b>0.000</b></td><td>0.203</td><td>0.72</td><td><b>23</b></td><td>12.34</td></tr>
+          <tr><td>Median</td><td>0.270</td><td><b>0.02</b></td><td>0.79</td><td>85</td><td>8.09</td></tr>
+          <tr><td>Median + Std Dev</td><td>0.002</td><td>0.26</td><td>0.75</td><td>115</td><td>9.21</td></tr>
+          <tr class="ours"><td>Adaptive (ours)</td><td>0.008</td><td>0.19</td><td><b>0.83</b></td><td>94</td><td><b>3.62</b></td></tr>
+        </tbody></table></div>
+      <p class="src">Paper Table I (means; standard deviations in the paper).</p>
+    </div>
+    <div>
+      <h3>Long-term recovery: a DMP per motion primitive</h3>
+      <p>Generating complete held-out MPs from start to goal pose, DMP formulations reach generally lower position error than the Transformer and Kalman filter; the best formulation per MP forms the library.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Model</th><th>Touch<br>(G,Peg)</th><th>Grasp<br>(G,Peg)</th><th>Untouch<br>(Peg,Pole)</th><th>Release<br>(G,Peg)</th><th>Touch<br>(Peg,Pole)</th><th>Untouch<br>(G,Peg)</th></tr></thead>
+        <tbody>
+          <tr><td>CNMP</td><td>2.11</td><td><b>0.09</b></td><td>1.89</td><td><b>0.14</b></td><td>2.65</td><td><b>0.87</b></td></tr>
+          <tr><td>CartesianMP</td><td><b>1.67</b></td><td>0.17</td><td>1.50</td><td>0.29</td><td><b>1.38</b></td><td>1.30</td></tr>
+          <tr><td>ProMP</td><td>1.84</td><td>0.16</td><td>1.46</td><td>0.22</td><td>1.77</td><td>1.09</td></tr>
+          <tr><td>TLFSD</td><td>2.09</td><td>0.13</td><td><b>1.15</b></td><td>0.15</td><td>1.95</td><td>0.92</td></tr>
+          <tr><td>Kalman filter</td><td>5.92</td><td>1.30</td><td>2.23</td><td>1.27</td><td>5.02</td><td>4.42</td></tr>
+          <tr><td>Transformer</td><td>3.83</td><td>0.95</td><td>1.51</td><td>0.51</td><td>3.34</td><td>3.47</td></tr>
+        </tbody></table></div>
+      <p class="src">DTW-aligned position RMSE (mm), DESK. Paper Table II (orientation and gripper errors in the paper).</p>
+    </div>
+  </div>
+
+  <!-- suturing -->
+  <div class="res">
+    <div>
+      <h3>Generalization to Suturing</h3>
+      <p>The same framework, with the Suturing grammar and motion primitives, recovers a suture throw on JIGSAWS. End-to-end recovery has the lowest position error for all ten interruption points, including pushing the needle through tissue and pulling it out (highlighted).</p>
+      <p class="src" style="margin-top:0">DTW-aligned position RMSE (mm) through the end of the current stitch, grouped by the MP at which the loss starts. Supplement Table S-XI.</p>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Loss starts in</th><th>Transformer<br>only</th><th>DMP<br>only</th><th>End-to-end<br>(ours)</th></tr></thead>
+      <tbody>
+        <tr><td>Touch(G, Needle)</td><td>12.40</td><td>5.32</td><td><b>4.54</b></td></tr>
+        <tr><td>Grasp(G, Needle)</td><td>12.40</td><td>5.93</td><td><b>5.14</b></td></tr>
+        <tr><td>Untouch(G, Needle)</td><td>14.31</td><td>8.05</td><td><b>7.19</b></td></tr>
+        <tr><td>Release(G, Needle)</td><td>14.11</td><td>7.61</td><td><b>6.74</b></td></tr>
+        <tr><td>Touch(Needle, Tissue)</td><td>13.35</td><td>6.40</td><td><b>5.51</b></td></tr>
+        <tr class="ours"><td>Push(Needle, Tissue)</td><td>14.43</td><td>7.17</td><td><b>6.22</b></td></tr>
+        <tr class="ours"><td>Pull(G, Needle)</td><td>13.48</td><td>9.93</td><td><b>8.81</b></td></tr>
+        <tr><td>Touch(G, Tissue)</td><td>7.51</td><td>3.17</td><td><b>2.80</b></td></tr>
+        <tr><td>Touch(G, Thread)</td><td>15.14</td><td>6.67</td><td><b>5.90</b></td></tr>
+        <tr><td>Untouch(G, Thread)</td><td>14.90</td><td>6.54</td><td><b>5.71</b></td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<section id="examples"><div class="wrap">
+  <h2>End-to-end recovery in action</h2>
+  <p class="lede">Each clip plays a recorded trial until communication is lost, pauses to show the recovery trajectory the framework generates, then plays on while that trajectory is executed.</p>
+  <div class="key">
+    <span><i style="background:#0f172a"></i>surgeon before the loss</span>
+    <span><i style="background:var(--st)"></i>short-term recovery (Transformer)</span>
+    <span><i style="background:var(--lt)"></i>long-term recovery (DMPs)</span>
+    <span><i style="background:repeating-linear-gradient(90deg,#64748b 0 6px,transparent 6px 10px)"></i>recorded surgeon motion (reference)</span>
+  </div>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="exs"></div>
+  <p class="cap">Offline replay, as in the paper's evaluation: the camera view is the surgeon's original recording, and the overlays show the trajectory generated by the framework after the emulated loss, so the recorded tool and the recovery marker can differ slightly. Examples were generated with the released code; target poses are taken from the recordings (oracle goals).</p>
+</div></section>
+
+<section id="cite"><div class="wrap narrow">
+  <h2>Citation</h2>
+<pre>@article{roodabeh2025activity,
+  title   = {Activity-Aware Recovery from Network Communication Loss in
+             Teleoperated Robotic Surgery},
+  author  = {Roodabeh, Seyed Hamid Reza and Alemzadeh, Homa},
+  journal = {TechRxiv preprint},
+  year    = {2025},
+  doi     = {10.36227/techrxiv.176287995.54551665/v1}
+}</pre>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  Code: <a href="https://github.com/UVA-DSA/Activity-Aware-Recovery">github.com/UVA-DSA/Activity-Aware-Recovery</a>
+  &nbsp;·&nbsp; Data: DESK / COMPASS, Raven, JIGSAWS
+</div></footer>
+
+<script>
+/* ---------- grouped bar charts (inline SVG, numbers from the paper) ---------- */
+function barChart(el, cats, series, opt){
+  const W=560,H=opt.h||330,m={l:44,r:10,t:18,b:opt.b||40};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, max=opt.max;
+  const g=iw/cats.length, bw=Math.min(30,(g*0.78)/series.length), off=(g-bw*series.length)/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label}">`;
+  for(const t of opt.ticks){const y=m.t+ih-ih*t/max;
+    s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#e2e8f0"/><text x="${m.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#64748b">${t}</text>`;}
+  s+=`<text transform="translate(12 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="11.5" fill="#64748b">${opt.y}</text>`;
+  cats.forEach((c,i)=>{
+    series.forEach((se,j)=>{const v=se.v[i],h=ih*v/max,x=m.l+g*i+off+bw*j,y=m.t+ih-h;
+      s+=`<rect x="${x+1}" y="${y}" width="${bw-2}" height="${h}" rx="3" fill="${se.c}"><title>${se.n}: ${v} mm</title></rect>`;
+      if(se.lab) s+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${(+v).toFixed(2)}</text>`;});
+    const lines=c.split("|");
+    lines.forEach((ln,k)=>{s+=`<text x="${m.l+g*i+g/2}" y="${m.t+ih+17+k*13}" text-anchor="middle" font-size="11" fill="#334155">${ln}</text>`;});
+  });
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="#94a3b8"/></svg>`;
+  el.innerHTML=s;
+}
+barChart(document.getElementById("chart-st"),["5% loss","10% loss","25% loss","50% loss"],[
+  {n:"No recovery",c:"#cbd5e1",v:[1.133,2.830,4.522,11.370]},
+  {n:"Kalman filter",c:"#94a3b8",v:[0.709,2.109,3.229,6.793]},
+  {n:"Transformer",c:"#f59e0b",v:[0.134,0.659,0.970,2.079],lab:true}],
+  {max:12,ticks:[0,3,6,9,12],y:"time-locked position RMSE (mm)",label:"Short-term recovery error by packet loss rate"});
+barChart(document.getElementById("chart-e2e"),["Touch|(G,Peg)","Grasp|(G,Peg)","Untouch|(Peg,Pole)","Release|(G,Peg)","Touch|(Peg,Pole)","Untouch|(G,Peg)"],[
+  {n:"Transformer only",c:"#f59e0b",v:[9.67,6.77,5.625,3.635,3.16,2.53]},
+  {n:"DMP only",c:"#10b981",v:[5.075,3.75,3.23,2.255,2.05,1.64]},
+  {n:"End-to-end",c:"#4f46e5",v:[3.85,3.135,2.865,1.71,1.325,1.038],lab:true}],
+  {max:10,ticks:[0,2,4,6,8,10],y:"position RMSE (mm), DESK",b:50,h:350,label:"End-to-end recovery error by interruption point on DESK"});
+
+/* ---------- recovery examples ---------- */
+const EXAMPLES = [
+  {id:"S08_T03_o1534", title:"Reach for the peg", task:"Peg Transfer",
+   cap:"Peg Transfer (DESK). Communication is lost during <b>Touch(Grasper, Peg)</b>. The Transformer continues the reach for 2 s, then a DMP completes it at the peg."},
+  {id:"S01_T06_o2212", title:"Grasp and hand over", task:"Peg Transfer",
+   cap:"Peg Transfer (DESK). Loss during <b>Touch(Grasper, Peg)</b>; the DMP library then completes the remaining primitives of the transfer: Grasp, Release, Untouch."},
+  {id:"S08_T03_o3024", title:"Release and retract", task:"Peg Transfer",
+   cap:"Peg Transfer (DESK). Loss during <b>Release(Grasper, Peg)</b>; the recovery finishes the release and the retraction of the left grasper."},
+  {id:"sut_S06_T02_o103", title:"Push the needle through tissue", task:"Suturing",
+   cap:"Suturing (JIGSAWS). Loss while the needle is being positioned. The Transformer starts <b>Push(Needle, Tissue)</b> and a DMP completes it. The clip shows the right arm through the end of the push."},
+  {id:"sut_S08_T05_o2223", title:"Pull the needle out", task:"Suturing",
+   cap:"Suturing (JIGSAWS). Loss as the left grasper takes the needle. After the 2 s Transformer phase, DMPs execute <b>Pull(Grasper, Needle)</b> and draw the needle out of the tissue. The clip shows the left arm through the end of the pull."}
+];
+const tabs=document.getElementById("tabs"), exs=document.getElementById("exs");
+EXAMPLES.forEach((e,i)=>{
+  const b=document.createElement("button"); b.className="tab"; b.setAttribute("role","tab");
+  b.innerHTML=`${e.title}<small>${e.task}</small>`; b.onclick=()=>show(i); tabs.appendChild(b);
+  const d=document.createElement("div"); d.className="ex";
+  d.innerHTML=`<div class="frame"><video muted loop playsinline controls preload="none" poster="assets/video/${e.id}.jpg"><source src="assets/video/${e.id}.mp4" type="video/mp4"></video></div>
+    <p class="cap">${e.cap}</p>
+    <figure class="light"><img src="assets/img/e2e_${e.id}.png" alt="Recovery trajectory: endoscope view, 3-D and per-axis" loading="lazy"></figure>
+    <figure class="light"><img src="assets/img/strip_${e.id}.png" alt="Storyboard of the recovery" loading="lazy"></figure>`;
+  exs.appendChild(d);
+});
+function show(i){
+  [...tabs.children].forEach((b,k)=>b.setAttribute("aria-selected",k===i));
+  [...exs.children].forEach((d,k)=>{d.classList.toggle("on",k===i); const v=d.querySelector("video"); if(k===i){v.play().catch(()=>{});}else{v.pause();}});
+}
+if(EXAMPLES.length) { show(0); exs.children[0].querySelector("video").pause(); }
+</script>
+</body>
+</html>
